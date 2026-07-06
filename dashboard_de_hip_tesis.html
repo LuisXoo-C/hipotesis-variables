@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Hipótesis y Variables</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #ef4444;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #e5e7eb;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="text-gray-800 p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto space-y-6">
+        
+        <!-- Encabezado -->
+        <header class="mb-6 flex flex-col md:flex-row md:justify-between md:items-end">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
+                    <i class="fa-solid fa-network-wired text-indigo-600 mr-2"></i> Hipótesis y variables del estudio
+                </h1>
+                <p class="text-slate-500 text-lg">Visualización del modelo relacional: Barreras vs. Adopción Data-Driven.</p>
+            </div>
+            <div class="mt-4 md:mt-0 bg-indigo-50 border border-indigo-100 text-indigo-700 px-4 py-2 rounded-lg text-sm font-medium">
+                <i class="fa-solid fa-flask mr-2"></i>Hipótesis Alternativa (Ha)
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Panel de Controles (Variables Independientes) -->
+            <div class="lg:col-span-4 space-y-6">
+                
+                <div class="glass-card rounded-2xl p-6">
+                    <h2 class="text-xl font-semibold mb-4 border-b pb-2 flex justify-between items-center">
+                        <span><i class="fa-solid fa-sliders text-indigo-500 mr-2"></i>Variables Independientes</span>
+                        <span class="text-xs font-normal bg-gray-100 px-2 py-1 rounded text-gray-500">Escala 1-5</span>
+                    </h2>
+                    
+                    <p class="text-sm text-gray-500 mb-6">Mueve los controles para simular diferentes niveles de barreras percibidas en las PYMES y observar el impacto esperado.</p>
+
+                    <form id="simulation-form" class="space-y-6">
+                        <!-- VI1 -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-sm font-semibold text-gray-700">VI₁: Barreras Presupuestarias</label>
+                                <span id="val-vi1" class="text-sm font-bold text-red-500">3</span>
+                            </div>
+                            <input type="range" id="input-vi1" min="1" max="5" step="0.1" value="3">
+                            <p class="text-xs text-gray-400 mt-1">Falta de recursos y alto costo de TI.</p>
+                        </div>
+                        
+                        <!-- VI2 -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-sm font-semibold text-gray-700">VI₂: Barreras Culturales</label>
+                                <span id="val-vi2" class="text-sm font-bold text-red-500">3</span>
+                            </div>
+                            <input type="range" id="input-vi2" min="1" max="5" step="0.1" value="3">
+                            <p class="text-xs text-gray-400 mt-1">Resistencia al cambio e intuición.</p>
+                        </div>
+
+                        <!-- VI3 -->
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <label class="text-sm font-semibold text-gray-700">VI₃: Barreras Estructurales</label>
+                                <span id="val-vi3" class="text-sm font-bold text-red-500">3</span>
+                            </div>
+                            <input type="range" id="input-vi3" min="1" max="5" step="0.1" value="3">
+                            <p class="text-xs text-gray-400 mt-1">Silos de datos y sistemas fragmentados.</p>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tarjeta Variables de Control -->
+                <div class="glass-card rounded-2xl p-6 bg-slate-50 border-slate-200">
+                    <h2 class="text-sm font-semibold text-slate-700 mb-3"><i class="fa-solid fa-filter mr-2"></i>Variables de Control</h2>
+                    <ul class="text-xs text-slate-600 space-y-2">
+                        <li><i class="fa-solid fa-check text-green-500 mr-2"></i><strong>VC₁:</strong> Tamaño de la empresa (Pequeña/Mediana)</li>
+                        <li><i class="fa-solid fa-check text-green-500 mr-2"></i><strong>VC₂:</strong> Sector económico (Retail/Logística)</li>
+                        <li><i class="fa-solid fa-check text-green-500 mr-2"></i><strong>VC₃:</strong> Antigüedad de la empresa</li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Panel de Resultados y Gráficas (Derecha) -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- Tarjeta Principal: Variable Dependiente -->
+                <div class="glass-card rounded-2xl p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 opacity-5 transform translate-x-4 -translate-y-4">
+                        <i class="fa-solid fa-database text-9xl text-indigo-900"></i>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+                        <div class="flex-1">
+                            <span class="text-sm text-indigo-600 font-bold uppercase tracking-wider mb-1 block">Variable Dependiente (VD)</span>
+                            <h2 class="text-2xl font-bold text-gray-800 mb-2">Adopción de Cultura Data-Driven</h2>
+                            <p class="text-sm text-gray-500">Índice proyectado basado en la relación negativa e inversamente proporcional propuesta en la hipótesis alternativa.</p>
+                        </div>
+                        
+                        <div class="bg-white rounded-full h-32 w-32 flex flex-col justify-center items-center shadow-inner border-4 border-indigo-100 flex-shrink-0 transition-colors duration-300" id="score-circle">
+                            <span id="kpi-score" class="text-3xl font-black text-indigo-600">50%</span>
+                            <span class="text-[10px] text-gray-400 font-medium uppercase mt-1 text-center leading-tight">Índice de<br>Adopción</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenedores de Gráficas Canvas -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Gráfica 1: Radar de Barreras -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col">
+                        <h3 class="text-sm font-semibold text-gray-800 mb-4 text-center">Perfil de Barreras Organizacionales</h3>
+                        <div class="relative flex-1 w-full min-h-[250px]">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Gráfica 2: Correlación Negativa -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col">
+                        <h3 class="text-sm font-semibold text-gray-800 mb-4 text-center">Modelo de Relación Esperada ($H_a$)</h3>
+                        <div class="relative flex-1 w-full min-h-[250px]">
+                            <canvas id="correlationChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Footer Académico -->
+        <footer class="mt-12 pt-8 border-t border-slate-200 text-center text-sm text-slate-500 pb-4">
+            <p class="font-bold text-slate-700 text-base">1201-SEMINARIO DE INVESTIGACION</p>
+            <p class="mb-4">Hipótesis y variables del estudio</p>
+            
+            <div class="flex flex-col md:flex-row justify-center items-center gap-1 md:gap-12 mb-4">
+                <p><span class="font-medium text-slate-600">Catedrático:</span> PhD. Karla Maria Chevez Flores</p>
+                <p><span class="font-medium text-slate-600">Alumno:</span> 20211023312 – Luis Ángel Cardona Martínez</p>
+            </div>
+            
+            <p class="text-xs text-slate-400 italic">UNAH - Ciudad Universitaria “José Trinidad Reyes”, 8 de julio de 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const inputVI1 = document.getElementById('input-vi1');
+        const inputVI2 = document.getElementById('input-vi2');
+        const inputVI3 = document.getElementById('input-vi3');
+        
+        const valVI1 = document.getElementById('val-vi1');
+        const valVI2 = document.getElementById('val-vi2');
+        const valVI3 = document.getElementById('val-vi3');
+        
+        const kpiScore = document.getElementById('kpi-score');
+        const scoreCircle = document.getElementById('score-circle');
+
+        // Chart Instances
+        let radarChartInstance = null;
+        let correlationChartInstance = null;
+
+        // Calcula el índice de adopción (Simulación de la Hipótesis Negativa)
+        function calculateModel() {
+            const vi1 = parseFloat(inputVI1.value);
+            const vi2 = parseFloat(inputVI2.value);
+            const vi3 = parseFloat(inputVI3.value);
+
+            // Actualizar etiquetas visuales de los sliders
+            valVI1.innerText = vi1.toFixed(1);
+            valVI2.innerText = vi2.toFixed(1);
+            valVI3.innerText = vi3.toFixed(1);
+
+            // Color del texto de los sliders basado en el valor
+            const getColorForValue = (val) => {
+                if(val < 2.5) return 'text-green-500';
+                if(val < 3.5) return 'text-yellow-500';
+                return 'text-red-500';
+            };
+            valVI1.className = `text-sm font-bold ${getColorForValue(vi1)}`;
+            valVI2.className = `text-sm font-bold ${getColorForValue(vi2)}`;
+            valVI3.className = `text-sm font-bold ${getColorForValue(vi3)}`;
+
+            // --- Lógica del Modelo de Simulación ---
+            // Promedio de las barreras (Escala 1 a 5)
+            const avgBarriers = (vi1 + vi2 + vi3) / 3;
+            
+            // Invertir para la Variable Dependiente: A mayor barrera, menor adopción.
+            // Si barreras = 1 (mínimas), Adopción = 100%
+            // Si barreras = 5 (máximas), Adopción = 0%
+            // Formula: Adopción = 100 - ((avg - 1) / 4 * 100)
+            let adoptionScore = 100 - ((avgBarriers - 1) / 4 * 100);
+            
+            // Prevenir números fuera de límite por seguridad
+            adoptionScore = Math.max(0, Math.min(100, adoptionScore));
+            
+            // Actualizar KPI
+            kpiScore.innerText = adoptionScore.toFixed(0) + '%';
+            
+            // Cambiar color del círculo de resultados basado en el score
+            if (adoptionScore >= 70) {
+                kpiScore.className = "text-3xl font-black text-emerald-600";
+                scoreCircle.className = "bg-white rounded-full h-32 w-32 flex flex-col justify-center items-center shadow-inner border-4 border-emerald-100 flex-shrink-0 transition-colors duration-300";
+            } else if (adoptionScore >= 40) {
+                kpiScore.className = "text-3xl font-black text-amber-500";
+                scoreCircle.className = "bg-white rounded-full h-32 w-32 flex flex-col justify-center items-center shadow-inner border-4 border-amber-100 flex-shrink-0 transition-colors duration-300";
+            } else {
+                kpiScore.className = "text-3xl font-black text-red-500";
+                scoreCircle.className = "bg-white rounded-full h-32 w-32 flex flex-col justify-center items-center shadow-inner border-4 border-red-100 flex-shrink-0 transition-colors duration-300";
+            }
+
+            updateCharts(vi1, vi2, vi3, avgBarriers, adoptionScore);
+        }
+
+        function updateCharts(vi1, vi2, vi3, avgBarriers, adoptionScore) {
+            // 1. RADAR CHART (Perfil de Barreras)
+            const radarData = {
+                labels: ['Presupuestarias', 'Culturales', 'Estructurales (Silos)'],
+                datasets: [{
+                    label: 'Nivel de Barrera Percibida',
+                    data: [vi1, vi2, vi3],
+                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                    borderColor: 'rgba(239, 68, 68, 1)',
+                    pointBackgroundColor: 'rgba(239, 68, 68, 1)',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: 'rgba(239, 68, 68, 1)',
+                    borderWidth: 2
+                }]
+            };
+
+            if (radarChartInstance) {
+                radarChartInstance.data = radarData;
+                radarChartInstance.update();
+            } else {
+                const ctxRadar = document.getElementById('radarChart').getContext('2d');
+                radarChartInstance = new Chart(ctxRadar, {
+                    type: 'radar',
+                    data: radarData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: { display: true },
+                                suggestedMin: 0,
+                                suggestedMax: 5,
+                                ticks: { stepSize: 1 }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+
+            // 2. BAR CHART (Relación VIs vs VD)
+            // Representa gráficamente que cuando la barra roja sube, la barra azul/verde baja.
+            const correlationData = {
+                labels: ['Barreras (Promedio)', 'Adopción (Escalada 0-5)'],
+                datasets: [{
+                    label: 'Nivel',
+                    // Escalamos la adopción (0-100) a (0-5) para que coincida visualmente en el mismo eje
+                    data: [avgBarriers, (adoptionScore / 20)], 
+                    backgroundColor: [
+                        'rgba(239, 68, 68, 0.8)', // Rojo para barreras
+                        'rgba(79, 70, 229, 0.8)'  // Indigo para adopción
+                    ],
+                    borderRadius: 6
+                }]
+            };
+
+            if (correlationChartInstance) {
+                correlationChartInstance.data = correlationData;
+                correlationChartInstance.update();
+            } else {
+                const ctxCorr = document.getElementById('correlationChart').getContext('2d');
+                correlationChartInstance = new Chart(ctxCorr, {
+                    type: 'bar',
+                    data: correlationData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: 5,
+                                title: { display: true, text: 'Nivel (Escala 1-5)' }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        }
+
+        // Listeners para los sliders
+        [inputVI1, inputVI2, inputVI3].forEach(input => {
+            input.addEventListener('input', calculateModel);
+        });
+
+        // Init
+        window.onload = () => {
+            calculateModel();
+        };
+    </script>
+</body>
+</html>
